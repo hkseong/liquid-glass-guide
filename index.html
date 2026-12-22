@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>리퀴드 글라스 앱 디자인 가이드</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
+<style>body{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px}h2{font-size:15px;margin:0 0 8px}h2 a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;align-items:start}section{min-width:0}iframe{display:block;width:100%;border:1px solid var(--line);border-radius:12px}</style></head>
+<body><header><h1>리퀴드 글라스 앱 디자인 가이드</h1><div id="theme" aria-label="테마"></div></header>
+<main>
+<section><h2><a href="components/GlassCard/README.md">GlassCard</a></h2><iframe title="GlassCard" data-src="components/GlassCard/preview.html" style="height:300px"></iframe></section>
+<section><h2><a href="components/TopBar/README.md">TopBar</a></h2><iframe title="TopBar" data-src="components/TopBar/preview.html" style="height:110px"></iframe></section>
+<section><h2><a href="components/SegmentedControl/README.md">SegmentedControl</a></h2><iframe title="SegmentedControl" data-src="components/SegmentedControl/preview.html" style="height:170px"></iframe></section>
+<section><h2><a href="components/TabBar/README.md">TabBar</a></h2><iframe title="TabBar" data-src="components/TabBar/preview.html" style="height:210px"></iframe></section>
+<section><h2><a href="components/Switch/README.md">Switch</a></h2><iframe title="Switch" data-src="components/Switch/preview.html" style="height:90px"></iframe></section>
+<section><h2><a href="components/Chips/README.md">Chips</a></h2><iframe title="Chips" data-src="components/Chips/preview.html" style="height:90px"></iframe></section>
+<section><h2><a href="components/ListRow/README.md">ListRow</a></h2><iframe title="ListRow" data-src="components/ListRow/preview.html" style="height:230px"></iframe></section>
+<section><h2><a href="components/PullToSync/README.md">PullToSync</a></h2><iframe title="PullToSync" data-src="components/PullToSync/preview.html" style="height:210px"></iframe></section>
+</main>
+<script src="components/bundle.js"></script>
+<script>
+const show = t => { document.documentElement.dataset.theme = t; document.querySelectorAll('iframe').forEach(f => { f.src = f.dataset.src + '?theme=' + t; }); };
+const first = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+LiquidGlass.segmented(document.getElementById('theme'), [['light', '라이트'], ['dark', '다크']], first, show); show(first);
+</script></body></html>

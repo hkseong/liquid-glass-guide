@@ -80,5 +80,5 @@ AI에게 맡길 때는 이렇게 말하면 된다.
 
 ## 문서
 
-- [디자인 철학](docs/philosophy.md) · [앱마다 자기 얼굴](docs/identity.md) · [화면 구성](docs/layout.md) · [유리 만들기](docs/glass.md) · [움직임](docs/motion.md) · [겪었던 문제와 해결](docs/pitfalls.md) · [마지막 점검](docs/checklist.md)
+- [디자인 철학](docs/philosophy.md) · [앱마다 자기 얼굴](docs/identity.md) · [화면 구성](docs/layout.md) · [유리 만들기](docs/glass.md) · [움직임](docs/motion.md) · [첫 모습과 실루엣](docs/loading.md) · [겪었던 문제와 해결](docs/pitfalls.md) · [마지막 점검](docs/checklist.md)
 - 그 밖의 부품: [TabBar](components/TabBar/README.md) · [Switch](components/Switch/README.md) · [Chips](components/Chips/README.md) · [ListRow](components/ListRow/README.md) · [PullToSync](components/PullToSync/README.md)

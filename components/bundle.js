@@ -361,13 +361,14 @@ let tip = null, tipT; function toast(msg, undo) {
 }
 // 누른 버튼에서 자라나는 메뉴. items: [[key, 이름, 오른쪽 작은 글자], …]
 let openMenu = null; function menu(btn, items, current, onPick) {
-  if (openMenu) return openMenu(); const m = document.createElement('div'), r = btn.getBoundingClientRect(); m.className = 'menu'; m.setAttribute('role', 'menu');
-  m.innerHTML = items.map(([k, n, s]) => `<button type="button" role="menuitemradio" data-k="${esc(k)}" aria-checked="${k === current}">${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join(''); document.body.append(m);
+  if (openMenu) return openMenu(); const m = document.createElement('div'), r = btn.getBoundingClientRect(); m.className = 'menu'; const scrim = document.createElement('div'); scrim.className = 'menu-scrim'; m.setAttribute('role', 'menu');
+  m.innerHTML = items.map(([k, n, s]) => `<button type="button" role="menuitemradio" data-k="${esc(k)}" aria-checked="${k === current}">${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join(''); document.body.append(scrim, m);
   m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.left - 4)) + 'px'; m.style.top = r.top - 4 + 'px'; btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'true');
   const c = m.querySelector('[aria-checked="true"]') || m.firstChild; m.scrollTop = c.offsetTop - 90; c.focus({ preventScroll: true }); if (!calm()) m.animate([{ opacity: 0, transform: 'scale(.4,.2)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.25,1.25,.4,1)' });
-  const away = ev => { if (!m.contains(ev.target) && !btn.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); hide(); } }, key = ev => { if (ev.key === 'Escape') { hide(); btn.focus(); } }; // 밖을 누르면 닫기만 하고 밑의 것은 눌리지 않게
-  const hide = openMenu = () => { openMenu = null; removeEventListener('click', away, true); removeEventListener('keydown', key); btn.setAttribute('aria-expanded', 'false'); if (calm()) return m.remove(); m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6,.4)' }], { duration: 160, easing: 'ease-in' }); setTimeout(() => m.remove(), 150); };
-  m.onclick = ev => { const b = ev.target.closest('button'); if (b) { hide(); onPick(b.dataset.k); } }; addEventListener('click', away, true); addEventListener('keydown', key);
+  const key = ev => { if (ev.key === 'Escape') { hide(); btn.focus(); } };
+  const hide = openMenu = () => { openMenu = null; scrim.remove(); removeEventListener('keydown', key); btn.setAttribute('aria-expanded', 'false'); if (calm()) return m.remove(); m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6,.4)' }], { duration: 160, easing: 'ease-in' }); setTimeout(() => m.remove(), 150); };
+  m.onclick = ev => { const b = ev.target.closest('button'); if (b) { hide(); onPick(b.dataset.k); } }; addEventListener('keydown', key);
+  scrim.onclick = () => hide(); scrim.addEventListener('touchend', ev => { ev.preventDefault(); hide(); }); // 밖을 누르면 닫기만 함. 아이폰은 빈 곳의 click이 안 와서 touchend로 받음
 }
 // 앱처럼: 누른 자리에서 빛이 번지고, 두 손가락 확대와 글자 끌기를 막음(아이폰은 viewport의 확대 금지를 무시함)
 function appFeel() {

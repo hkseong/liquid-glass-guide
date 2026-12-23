@@ -4,20 +4,22 @@
 
 개인용 웹앱을 만들 때 가져다 쓰는 디자인 철학, 색과 간격, 부품, 견본 앱. 라이브러리 없이 HTML·CSS·JS만 쓴다.
 
+**이 가이드는 참고만 한다.** 원칙과 손맛은 따르되, 견본의 생김새는 베끼지 않는다. 앱마다 그 앱만의 디자인을 새로 만든다. 방법은 **[앱마다 자기 얼굴](docs/identity.md)**에 있다.
+
 | 재질 | 담는 것 | 부품 |
 | --- | --- | --- |
 | **잉크** | 요약 하나. 큰 숫자, 문장 한 줄, 막대 하나 | [Ink](components/Ink/README.md) |
 | **종이** | 기록과 목록. 상자 없음 | [Paper](components/Paper/README.md) |
 | **유리** | 누르는 것만 | [Dock](components/Dock/README.md) · [Sheet·알림·메뉴](components/Sheet/README.md) · [SegmentedControl](components/SegmentedControl/README.md) |
 
-왜 이렇게 하는지는 **[디자인 철학](docs/philosophy.md)**에 있다. 부품보다 먼저 읽는다.
+왜 이렇게 하는지는 **[디자인 철학](docs/philosophy.md)**에 있다. 부품보다 먼저 읽는다. 위 표의 모습은 한 가지 보기이고, 앱에 따라 달라져도 된다.
 
 ## 새 앱에 쓰는 순서
 
 1. **묻는 것 셋을 적는다.** 이 앱을 왜 여는지 세 가지 안으로. 탭과 화면의 순서가 여기서 나온다.
-2. **견본을 복사한다.** `starter/`의 `index.html`·`app.js`와 `tokens.css`, `components/bundle.css`, `components/bundle.js`를 새 프로젝트로 가져가고 `index.html`의 경로를 고친다.
-3. **색을 정한다.** `--hue` 숫자 하나만 바꾼다. 어떤 값이든 글자 대비는 4.5:1 이상이다.
-4. **잉크를 채운다.** 탭마다 큰 숫자 하나, 문장 하나, 막대 하나. 셋을 못 정하겠으면 1번으로 돌아간다.
+2. **앱의 얼굴을 정한다.** 그 앱에만 있는 것에서 첫 화면, 색, 대표 그림을 꺼낸다([앱마다 자기 얼굴](docs/identity.md)). 서로 다른 안을 셋 그려 보고, 견본과 닮은 것은 버린다.
+3. **부품을 가져간다.** `tokens.css`, `components/bundle.css`, `components/bundle.js`를 새 프로젝트로 복사한다. `starter/`는 부품이 어떻게 움직이는지 보는 용도다. 화면을 그대로 가져가지 않는다.
+4. **요약을 채운다.** 탭마다 큰 숫자 하나, 문장 하나, 그림 하나. 셋을 못 정하겠으면 1번으로 돌아간다. 한 색으로 갈 앱이면 `--hue` 숫자만 바꿔도 글자 대비가 4.5:1 이상으로 맞춰진다.
 5. **종이를 채운다.** 기록은 날짜별로, 비교는 구역(`sec`)별로. 카드에 담지 않는다.
 6. **유리를 얹는다.** 탭 2~4개, 동그란 버튼 하나, 고칠 때는 시트.
 7. **[마지막 점검](docs/checklist.md)**을 한다. 막히면 [겪었던 문제](docs/pitfalls.md)를 먼저 찾는다.
@@ -26,9 +28,11 @@
 
 AI에게 맡길 때는 이렇게 말하면 된다.
 
-> 이 저장소의 README.md와 docs/philosophy.md를 읽고, starter를 복사해서 ○○ 앱을 만들어줘. 부품은 components/bundle을 그대로 쓰고, 끝나면 docs/checklist.md대로 확인해줘.
+> 이 저장소의 README.md, docs/philosophy.md, docs/identity.md를 읽고 ○○ 앱을 만들어줘. 가이드는 참고만 하고, starter의 화면을 베끼지 말고 이 앱만의 디자인을 만들어줘. 먼저 서로 다른 첫 화면을 세 가지 제안해줘. 누르는 부품은 components/bundle을 쓰되 생김새는 앱에 맞게 바꾸고, 끝나면 docs/checklist.md대로 확인해줘.
 
 ## 최소한의 틀
+
+부품이 돌아가는 데 필요한 뼈대다. 이 배치가 정답이라는 뜻은 아니다.
 
 ```html
 <link rel="stylesheet" href="tokens.css">
@@ -76,5 +80,5 @@ AI에게 맡길 때는 이렇게 말하면 된다.
 
 ## 문서
 
-- [디자인 철학](docs/philosophy.md) · [화면 구성](docs/layout.md) · [유리 만들기](docs/glass.md) · [움직임](docs/motion.md) · [겪었던 문제와 해결](docs/pitfalls.md) · [마지막 점검](docs/checklist.md)
+- [디자인 철학](docs/philosophy.md) · [앱마다 자기 얼굴](docs/identity.md) · [화면 구성](docs/layout.md) · [유리 만들기](docs/glass.md) · [움직임](docs/motion.md) · [겪었던 문제와 해결](docs/pitfalls.md) · [마지막 점검](docs/checklist.md)
 - 그 밖의 부품: [TabBar](components/TabBar/README.md) · [Switch](components/Switch/README.md) · [Chips](components/Chips/README.md) · [ListRow](components/ListRow/README.md) · [PullToSync](components/PullToSync/README.md)

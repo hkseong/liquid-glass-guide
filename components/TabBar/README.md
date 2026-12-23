@@ -9,4 +9,4 @@ LiquidGlass.shrinkOnScroll(nav);
 - `items`는 `[key, "<svg>…</svg><span>이름</span>"]`.
 - 탭을 바꾸며 스크롤 위치를 되돌리기 직전에 `holdShrink`를 부른다.
 - 본문 아래에 탭 바 높이 68px과 10px의 여유를 둔다.
-- PC에서는 쓰지 않는다.
+- 동그란 버튼과 나란히 두려면 [Dock](../Dock/README.md)에 넣는다. 카드 방식의 PC 화면에서는 쓰지 않는다.

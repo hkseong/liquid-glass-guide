@@ -1,9 +1,15 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>리퀴드 글라스 앱 디자인 가이드</title>
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
-<style>body{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px}h2{font-size:15px;margin:0 0 8px}h2 a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;align-items:start}section{min-width:0}iframe{display:block;width:100%;border:1px solid var(--line);border-radius:12px}</style></head>
+<style>body{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:20px}h2{font-size:15px;margin:0 0 8px}h2 a{color:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;align-items:start}section{min-width:0}.app{grid-row:span 2}.old{grid-column:1/-1;margin-top:16px}iframe{display:block;width:100%;border:1px solid var(--line);border-radius:12px}</style></head>
 <body><header><h1>리퀴드 글라스 앱 디자인 가이드</h1><div id="theme" aria-label="테마"></div></header>
 <main>
+<section class="app"><h2><a href="starter/index.html">견본 앱</a></h2><iframe title="견본 앱" data-src="starter/index.html" style="height:720px"></iframe></section>
+<section><h2><a href="components/Ink/README.md">Ink</a></h2><iframe title="Ink" data-src="components/Ink/preview.html" style="height:330px"></iframe></section>
+<section><h2><a href="components/Paper/README.md">Paper</a></h2><iframe title="Paper" data-src="components/Paper/preview.html" style="height:430px"></iframe></section>
+<section><h2><a href="components/Dock/README.md">Dock</a></h2><iframe title="Dock" data-src="components/Dock/preview.html" style="height:200px"></iframe></section>
+<section><h2><a href="components/Sheet/README.md">Sheet</a></h2><iframe title="Sheet" data-src="components/Sheet/preview.html" style="height:420px"></iframe></section>
+<h2 class="old">어디서나 쓰는 것 · 대시보드용</h2>
 <section><h2><a href="components/GlassCard/README.md">GlassCard</a></h2><iframe title="GlassCard" data-src="components/GlassCard/preview.html" style="height:300px"></iframe></section>
 <section><h2><a href="components/TopBar/README.md">TopBar</a></h2><iframe title="TopBar" data-src="components/TopBar/preview.html" style="height:110px"></iframe></section>
 <section><h2><a href="components/SegmentedControl/README.md">SegmentedControl</a></h2><iframe title="SegmentedControl" data-src="components/SegmentedControl/preview.html" style="height:170px"></iframe></section>

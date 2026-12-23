@@ -10,3 +10,17 @@ export interface PullToSyncProps { onSync: () => Promise<boolean | void>; canSta
 export function pullToSync(options: PullToSyncProps): HTMLElement;
 export function smoothHeight(el: HTMLElement, change: () => void): void;
 export function slideShow(el: HTMLElement, show: boolean, done?: () => void): void;
+
+/** 잉크 · 종이 · 유리 */
+export function followTheme(): void;
+export function foldOnScroll(hero: HTMLElement): () => void;
+export function roll(el: HTMLElement, to: number, format?: (n: number) => string): void;
+export interface BarsProps { values: number[]; now?: number; ticks?: Record<number, string>; label?: string; text?: (i: number) => string; onPick?: (i: number, done: boolean) => void }
+export function bars(el: HTMLElement, props: BarsProps): { mark(i: number | null): void };
+/** bodyHtml에 사용자가 적은 글을 넣을 때는 esc()로 감쌀 것 */
+export function sheet(title: string, bodyHtml: string): HTMLElement;
+export function closeSheet(): void;
+export function toast(message: string, undo?: () => void): void;
+export function menu(button: HTMLElement, items: [key: string, name: string, side?: string][], current: string, onPick: (key: string) => void): void;
+export function appFeel(): void;
+export function esc(text: string): string;

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"LiquidGlass","components":[{"name":"GlassCard"},{"name":"TopBar"},{"name":"SegmentedControl"},{"name":"TabBar"},{"name":"Switch"},{"name":"Chips"},{"name":"ListRow"},{"name":"PullToSync"}]} */
+/* @ds-bundle: {"format":4,"namespace":"LiquidGlass","components":[{"name":"GlassCard"},{"name":"TopBar"},{"name":"SegmentedControl"},{"name":"TabBar"},{"name":"Switch"},{"name":"Chips"},{"name":"ListRow"},{"name":"PullToSync"},{"name":"Ink"},{"name":"Paper"},{"name":"Dock"},{"name":"Sheet"}]} */
 (() => {
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE_OUT = 'cubic-bezier(.32,.72,0,1)';
@@ -299,5 +299,80 @@ function pullToSync({ onSync, canStart = () => true, ignore = '.chart, .seg, .ch
   addEventListener('touchcancel', reset);
   return ptr;
 }
-window.LiquidGlass = { segmented, tabBar, shrinkOnScroll, holdShrink, toggle, chips, pullToSync, smoothHeight, slideShow };
+
+// ───────── 잉크 · 종이 · 유리 ─────────
+// 라이트·다크를 시스템 설정에 맞춤
+function followTheme() { const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { document.documentElement.dataset.theme = m.matches ? 'dark' : 'light'; }; f(); m.addEventListener('change', f); }
+// 잉크의 큰 숫자가 화면 밖으로 나가면 body.folded → 윗줄 가운데에 .peek이 나타남
+function foldOnScroll(hero) { const f = () => document.body.classList.toggle('folded', innerWidth < 900 && hero.offsetHeight > 0 && scrollY > hero.offsetHeight - 24); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f(); return f; }
+// 큰 숫자는 깜빡이지 않고 이전 값에서 굴러감
+function roll(el, to, fmt = n => n.toLocaleString()) {
+  const from = el._v, id = el._roll = (el._roll || 0) + 1; el._v = to; if (from == null || from === to || calm()) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), f = t => { if (id !== el._roll) return; const k = Math.min(1, (t - t0) / 520); el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 4)))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+// 문지르는 막대. values: 숫자들, now: 오늘의 자리(뒤는 흐리게), ticks: { 자리: 글자 }, text(i): 읽어 줄 말, onPick(i, 끝났는지)
+function bars(el, { values, now = values.length - 1, ticks = {}, label = '날짜 고르기', text = i => String(values[i]), onPick }) {
+  const some = values.filter(v => v > 0).sort((a, b) => a - b), top = some[some.length - 1] || 1, mid = some[Math.floor(some.length / 2)] || 1, cap = top > mid * 5 ? mid * 4 : top; // 하루에 몰린 값이 나머지를 납작하게 만들지 않게
+  el.classList.add('bars'); el.innerHTML = `<div class="bs">${values.map((v, i) => `<span class="${i > now ? 'yet' : i === now ? 'now' : ''}${v > cap ? ' cut' : ''}"><i style="height:${(Math.min(1, v / cap) * 100).toFixed(1)}%"></i></span>`).join('')}</div><div class="ts">${values.map((_, i) => `<span>${ticks[i] || ''}</span>`).join('')}</div><span class="read" hidden></span>`;
+  const bs = el.querySelector('.bs'), ts = el.querySelector('.ts'), read = el.querySelector('.read'), set = (k, v) => el.setAttribute(k, v);
+  set('role', 'slider'); set('tabindex', 0); set('aria-label', label); set('aria-valuemin', 1); set('aria-valuemax', now + 1); set('aria-valuenow', now + 1); set('aria-valuetext', text(now));
+  const mark = (i, say) => {
+    [...bs.children].forEach((b, k) => b.classList.toggle('on', k === i)); read.hidden = !say; ts.style.visibility = say ? 'hidden' : ''; if (i == null) return; set('aria-valuenow', i + 1); set('aria-valuetext', text(i));
+    if (say) { read.textContent = text(i); const w = bs.clientWidth, half = read.offsetWidth / 2, x = (i + .5) / values.length * w; read.style.transform = `translateX(${Math.max(0, Math.min(w - 2 * half, x - half)).toFixed(1)}px)`; }
+  };
+  const at = x => { const r = bs.getBoundingClientRect(); return Math.max(0, Math.min(now, Math.floor((x - r.left) / r.width * values.length))); }; let cur = null;
+  const move = i => { if (i === cur) return; cur = i; mark(i, true); onPick && onPick(i, false); };
+  el.onpointerdown = ev => { cur = null; try { el.setPointerCapture(ev.pointerId); } catch (_) {} move(at(ev.clientX)); }; el.onpointermove = ev => { if (cur != null) move(at(ev.clientX)); };
+  el.onpointerup = () => { if (cur == null) return; const i = cur; cur = null; onPick && onPick(i, true); setTimeout(() => { if (cur == null) mark(i, false); }, 900); }; el.onpointercancel = () => { cur = null; mark(null, false); };
+  el.onkeydown = ev => { const k = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (!k) return; ev.preventDefault(); const i = Math.max(0, Math.min(now, +el.getAttribute('aria-valuenow') - 1 + k)); mark(i, true); onPick && onPick(i, true); };
+  return { mark: i => { if (cur == null) mark(i, false); } }; // 목록을 내릴 때 따라오게
+}
+// 시트. body는 직접 만든 HTML만 넣을 것(사용자가 적은 글은 esc로 감싼 뒤에)
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let dlg = null, moving = null;
+function sheetBox() {
+  if (dlg) return dlg; dlg = document.createElement('dialog'); dlg.className = 'lg-sheet'; dlg.innerHTML = '<div class="in" tabindex="-1" autofocus></div>'; document.body.append(dlg);
+  let drag = null; // 손잡이와 제목 줄을 끌어 내리면 닫힘. 본문은 스크롤만 해서 서로 다투지 않음
+  dlg.addEventListener('pointerdown', ev => { if (ev.target.closest('button,input') || !ev.target.closest('.grab,.shead') || innerWidth >= 700) return; drag = { y: ev.clientY, t: ev.timeStamp, d: 0, v: 0 }; try { dlg.setPointerCapture(ev.pointerId); } catch (_) {} });
+  dlg.addEventListener('pointermove', ev => { if (!drag) return; const d = ev.clientY - drag.y, dt = Math.max(1, ev.timeStamp - drag.t); drag.v = .7 * (d - drag.d) / dt + .3 * drag.v; drag.d = d; drag.t = ev.timeStamp; dlg.style.transform = `translateY(${d > 0 ? d : -Math.sqrt(-d)}px)`; });
+  const drop = ev => { if (!drag) return; const { d, v } = drag, from = dlg.style.transform; drag = null; if (ev.type === 'pointerup' && (d > dlg.offsetHeight * .3 || (v > .5 && d > 20))) return closeSheet(); dlg.style.transform = ''; if (from && !calm()) dlg.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.3,.45,1)' }); };
+  dlg.addEventListener('pointerup', drop); dlg.addEventListener('pointercancel', drop); dlg.addEventListener('cancel', ev => { ev.preventDefault(); closeSheet(); });
+  dlg.addEventListener('click', ev => { if (ev.target.closest('[data-close]')) return closeSheet(); if (ev.target !== dlg) return; const r = dlg.getBoundingClientRect(); if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) closeSheet(); });
+  return dlg;
+}
+function sheet(title, body) {
+  const d = sheetBox(); if (moving) { moving.onfinish = null; moving.cancel(); moving = null; d.classList.remove('closing'); }
+  d.setAttribute('aria-label', title); d.firstChild.innerHTML = `<div class="grab"><span></span></div><div class="shead"><h2>${esc(title)}</h2><button type="button" class="x" data-close aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sbody">${body}</div>`;
+  const b = d.querySelector('.sbody');
+  if (!d.open) { d.showModal(); if (!calm()) d.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
+  else if (!calm()) b.animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); // 열린 채로 다음 내용
+  return b;
+}
+function closeSheet() {
+  if (!dlg || !dlg.open || moving) return; const from = getComputedStyle(dlg).transform, end = () => { moving = null; dlg.classList.remove('closing'); if (tip) document.body.append(tip); dlg.close(); dlg.style.transform = ''; };
+  if (calm()) return end(); dlg.classList.add('closing'); const mine = moving = dlg.animate([{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: 'translateY(105%)' }], { duration: 260, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+  const done = () => { if (moving === mine) { end(); mine.cancel(); } }; mine.onfinish = done; setTimeout(done, 400); // 화면이 가려져 애니메이션이 멈춰도 닫힘
+}
+// 한 줄 알림. undo를 주면 '되돌리기'가 붙음
+let tip = null, tipT; function toast(msg, undo) {
+  if (!tip) { tip = document.createElement('div'); tip.className = 'toast'; tip.setAttribute('role', 'status'); } (dlg && dlg.open && !moving ? dlg : document.body).append(tip); // 시트가 열려 있으면 그 위에
+  const hide = () => tip.classList.remove('on'); tip.replaceChildren(Object.assign(document.createElement('span'), { textContent: msg })); if (undo) tip.append(Object.assign(document.createElement('button'), { type: 'button', textContent: '되돌리기', onclick: ev => { ev.stopPropagation(); hide(); undo(); } }));
+  void tip.offsetWidth; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(hide, undo ? 4500 : 2400);
+}
+// 누른 버튼에서 자라나는 메뉴. items: [[key, 이름, 오른쪽 작은 글자], …]
+let openMenu = null; function menu(btn, items, current, onPick) {
+  if (openMenu) return openMenu(); const m = document.createElement('div'), r = btn.getBoundingClientRect(); m.className = 'menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = items.map(([k, n, s]) => `<button type="button" role="menuitemradio" data-k="${esc(k)}" aria-checked="${k === current}">${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</button>`).join(''); document.body.append(m);
+  m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.left - 4)) + 'px'; m.style.top = r.top - 4 + 'px'; btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'true');
+  const c = m.querySelector('[aria-checked="true"]') || m.firstChild; m.scrollTop = c.offsetTop - 90; c.focus({ preventScroll: true }); if (!calm()) m.animate([{ opacity: 0, transform: 'scale(.4,.2)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.25,1.25,.4,1)' });
+  const away = ev => { if (!m.contains(ev.target) && !btn.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); hide(); } }, key = ev => { if (ev.key === 'Escape') { hide(); btn.focus(); } }; // 밖을 누르면 닫기만 하고 밑의 것은 눌리지 않게
+  const hide = openMenu = () => { openMenu = null; removeEventListener('click', away, true); removeEventListener('keydown', key); btn.setAttribute('aria-expanded', 'false'); if (calm()) return m.remove(); m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6,.4)' }], { duration: 160, easing: 'ease-in' }); setTimeout(() => m.remove(), 150); };
+  m.onclick = ev => { const b = ev.target.closest('button'); if (b) { hide(); onPick(b.dataset.k); } }; addEventListener('click', away, true); addEventListener('keydown', key);
+}
+// 앱처럼: 누른 자리에서 빛이 번지고, 두 손가락 확대와 글자 끌기를 막음(아이폰은 viewport의 확대 금지를 무시함)
+function appFeel() {
+  addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('.gbtn,.orb,.primary'); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty('--x', ev.clientX - r.left + 'px'); b.style.setProperty('--y', ev.clientY - r.top + 'px'); } }, { passive: true });
+  ['gesturestart', 'gesturechange', 'dragstart'].forEach(t => document.addEventListener(t, ev => ev.preventDefault(), { passive: false }));
+}
+window.LiquidGlass = { followTheme, foldOnScroll, roll, bars, sheet, closeSheet, toast, menu, appFeel, esc, segmented, tabBar, shrinkOnScroll, holdShrink, toggle, chips, pullToSync, smoothHeight, slideShow };
 })();

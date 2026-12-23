@@ -1,19 +1,32 @@
 /* 리퀴드 글라스 앱 디자인 가이드: tokens.json의 값을 CSS 변수로 옮긴 것 */
+/* 앱의 색. 이 숫자 하나만 바꾸면 잉크·종이·버튼·글자가 함께 바뀜 (285 남보라, 250 파랑, 160 초록, 30 벽돌). 밝기는 그대로라 읽기 쉬움도 그대로 */
+:root { --hue: 285; }
 :root, [data-theme="light"] {
   --bg: #f5f6f8;
   --panel: #ffffff;
-  --ink: #1b1f27;
-  --sub: #6b7280;
-  --line: #e4e7ec;
+  --ink: oklch(0.19 0.044 var(--hue));
+  --sub: oklch(0.515 0.04 var(--hue));
+  --line: oklch(0.922 0.018 var(--hue));
   --soft: #eef0f3;
-  --up: #e0393e;
-  --down: #2b6fe0;
+  --up: #cf2f3a;
+  --down: #1c62cc;
   --avg: #f29d0f;
   --flow: #7b5cf0;
   --ok: #34c759;
+  --deep: oklch(0.227 0.074 var(--hue));
+  --deep2: oklch(0.306 0.109 var(--hue));
+  --lit: oklch(0.803 0.107 var(--hue));
+  --paper: oklch(0.978 0.007 var(--hue));
+  --raise: #ffffff;
+  --fill: oklch(0.944 0.015 var(--hue));
+  --fill2: oklch(0.912 0.026 var(--hue));
+  --tint: oklch(0.422 0.157 var(--hue));
+  --on-tint: #ffffff;
+  --warn: #935a00;
+  --warn-bg: #fbeed3;
   --card: rgba(255,255,255,0.5);
   --card-edge: rgba(255,255,255,0.85);
-  --glass: rgba(255,255,255,0.03);
+  --glass: oklch(0.99 0.004 var(--hue) / 0.72);
   --glass-strong: rgba(255,255,255,0.42);
   --ctl: rgba(118,126,146,0.1);
   --ctl-hover: rgba(118,126,146,0.16);
@@ -21,32 +34,43 @@
   --track: rgba(118,126,146,0.12);
   --thumb: rgba(255,255,255,0.92);
   --rim-hi: rgba(255,255,255,0.95);
-  --rim-lo: rgba(255,255,255,0.45);
+  --rim-lo: rgba(40,34,90,0.12);
   --blob1: #bcd3ff;
   --blob2: #ffcfd6;
   --blob3: #ddd0ff;
   --blob4: #c9f0e2;
   --shadow-card: inset 1px 1px 0 rgba(255,255,255,0.85), inset -1px -1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(30,40,70,0.04), 0 8px 28px rgba(30,40,70,0.06);
   --shadow-ctl: inset 0 0 0 1px rgba(30,40,70,0.07), inset 0 1px 0 rgba(255,255,255,0.45);
-  --shadow-glass: inset 0 0 0 1px rgba(255,255,255,0.45), inset 0 0 0 1.5px rgba(30,40,70,0.04), inset 0 -8px 12px -8px rgba(255,255,255,0.25), 0 6px 22px rgba(20,30,60,0.1), 0 1px 2px rgba(20,30,60,0.06);
+  --shadow-glass: inset 0 1px 0.5px rgba(255,255,255,0.95), inset 0 0 0 0.5px rgba(40,34,90,0.12), inset 0 -8px 12px -9px rgba(40,34,90,0.12), 0 1px 2px rgba(25,18,70,0.08), 0 10px 30px rgba(25,18,70,0.16);
   --shadow-thumb: inset 0 1px 0 rgba(255,255,255,0.95), 0 0 0 0.5px rgba(30,40,70,0.07), 0 1px 3px rgba(30,40,70,0.12);
   --shadow-lens: inset 0 0 0 1px rgba(255,255,255,0.85), inset 0 -7px 10px -6px rgba(255,255,255,0.55), inset 0 6px 8px -8px rgba(20,30,60,0.22), 0 6px 16px rgba(20,30,60,0.14);
 }
 [data-theme="dark"] {
   --bg: #121418;
   --panel: #1b1e24;
-  --ink: #eceef2;
-  --sub: #8b93a1;
-  --line: #2a2e36;
+  --ink: oklch(0.97 0.012 var(--hue));
+  --sub: oklch(0.69 0.037 var(--hue));
+  --line: oklch(0.264 0.022 var(--hue));
   --soft: #252932;
-  --up: #ff5a5f;
-  --down: #4c8dff;
+  --up: #ff8b87;
+  --down: #82b1ff;
   --avg: #ffb02e;
   --flow: #a48bff;
   --ok: #34c759;
+  --deep: oklch(0.239 0.08 var(--hue));
+  --deep2: oklch(0.318 0.111 var(--hue));
+  --lit: oklch(0.803 0.107 var(--hue));
+  --paper: oklch(0.16 0.017 var(--hue));
+  --raise: oklch(0.218 0.027 var(--hue));
+  --fill: oklch(0.24 0.029 var(--hue));
+  --fill2: oklch(0.285 0.036 var(--hue));
+  --tint: oklch(0.768 0.126 var(--hue));
+  --on-tint: oklch(0.212 0.076 var(--hue));
+  --warn: #f0be6a;
+  --warn-bg: #33270f;
   --card: rgba(28,31,38,0.5);
   --card-edge: rgba(255,255,255,0.09);
-  --glass: rgba(40,44,54,0.05);
+  --glass: oklch(0.27 0.035 var(--hue) / 0.72);
   --glass-strong: rgba(48,52,64,0.5);
   --ctl: rgba(255,255,255,0.08);
   --ctl-hover: rgba(255,255,255,0.13);
@@ -54,14 +78,14 @@
   --track: rgba(255,255,255,0.07);
   --thumb: rgba(255,255,255,0.18);
   --rim-hi: rgba(255,255,255,0.3);
-  --rim-lo: rgba(255,255,255,0.1);
+  --rim-lo: rgba(0,0,0,0.4);
   --blob1: #1f3366;
   --blob2: #4a1f33;
   --blob3: #33246a;
   --blob4: #134236;
   --shadow-card: inset 1px 1px 0 rgba(255,255,255,0.09), inset -1px -1px 0 rgba(255,255,255,0.1), 0 1px 2px rgba(30,40,70,0.04), 0 8px 28px rgba(30,40,70,0.06);
   --shadow-ctl: inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.1);
-  --shadow-glass: inset 0 0 0 0.5px rgba(255,255,255,0.18), inset 0 0 10px 1px rgba(255,255,255,0.06), inset 0 -10px 14px -8px rgba(255,255,255,0.14), inset 0 8px 12px -10px rgba(255,255,255,0.16), 0 8px 28px rgba(0,0,0,0.45);
+  --shadow-glass: inset 0 1px 0.5px rgba(255,255,255,0.26), inset 0 0 0 0.5px rgba(0,0,0,0.4), inset 0 -8px 12px -9px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.5);
   --shadow-thumb: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 0 0.5px rgba(255,255,255,0.08), 0 1px 3px rgba(30,40,70,0.12);
   --shadow-lens: inset 0 0 0 1px rgba(255,255,255,0.35), inset 0 -7px 10px -6px rgba(255,255,255,0.18), 0 6px 16px rgba(0,0,0,0.4);
 }
@@ -72,6 +96,7 @@
   --s4: 16px;
   --s5: 20px;
   --s6: 24px;
+  --side: 20px;
   --pad: 16px;
   --gap: 12px;
   --r-card: 28px;
